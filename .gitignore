@@ -4,3 +4,6 @@
 .build/
 node_modules/
 cloudflare/dist/
+.wrangler/
+.env*
+.dev.vars*
