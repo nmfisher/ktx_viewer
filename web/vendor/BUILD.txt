@@ -1,0 +1,4 @@
+KTX-Software v4.4.2
+Source commit: 4d6fc70eaf62ad0558e63e8d97eb9766118327a6
+Emscripten: "5.0.1"
+bcdec source: https://github.com/iOrange/bcdec/tree/80859ed3b7afb1c527a2a99d70c61457bea72d0c

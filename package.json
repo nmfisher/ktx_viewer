@@ -1,0 +1,15 @@
+{
+  "name": "ktx-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tool/build.mjs",
+    "build:wasm": "bash tool/build_wasm.sh",
+    "start": "node tool/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

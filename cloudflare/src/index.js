@@ -11,7 +11,7 @@ export default {
             
       let assetResponse = await env.ASSETS.fetch(request);
       
-      let response = new Response(assetResponse.body);
+      let response = new Response(assetResponse.body, assetResponse);
       response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
       response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
 
