@@ -29,6 +29,23 @@ try {
     assert.equal(await page.locator('#status').textContent(),name);
     assert.ok(await page.locator('#canvas').isVisible());
   };
+  for (const name of ['xubc7','xuastc-6']) {
+    await upload(`${name}.ktx2`,await readFile(new URL(`../web/examples/${name}.ktx2`,import.meta.url)));
+    assert.match(await page.locator('#details').textContent(), /XUBC7|XUASTC LDR/);
+  }
+  await page.getByRole('link',{name:/Compare XUBC7/}).click();
+  await page.waitForSelector('#metrics:visible');
+  assert.match(await page.locator('#match').textContent(), /Every byte matches/);
+  await page.locator('#level').selectOption('1');
+  await page.locator('#zoom').selectOption('4');
+  for (const encoding of ['bc7','xuastc-4','xuastc-6','xuastc-8','xubc7']) {
+    await page.locator('#encoding').selectOption(encoding);
+    await page.waitForSelector('#metrics:visible');
+    assert.equal(await page.locator('#comparison-status').textContent(),'192 × 128 texels · mip 1');
+    assert.equal(await page.locator('#sample').evaluate(canvas => canvas.style.width),'768px');
+    assert.equal(await page.locator('#match').isVisible(),encoding === 'xubc7');
+  }
+  await page.getByRole('link',{name:'← KTX Viewer'}).click();
   await upload('orientation.ktx',ktx1());
   assert.equal(await page.locator('#cubemap-controls').isVisible(),false);
   const pixels=await page.locator('#canvas').evaluate(canvas=>{
@@ -64,5 +81,5 @@ try {
   assert.deepEqual(errors,[]);
   await upload('preview.ktx2',await readFile(`${fixtures}/color_grid_basis.ktx2`));
   await page.screenshot({path:'/private/tmp/ktx-viewer-preview.png',fullPage:true});
-  console.log('Chrome passed: pixel orientation, channels, subresource navigation, 8 texture families, error recovery and clear.');
+  console.log('Chrome passed: codec uploads, comparison controls, BC7 block check, pixel orientation, channels, subresources and error recovery.');
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}

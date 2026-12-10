@@ -35,9 +35,15 @@ export function inspectHeader(bytes) {
   let supercompression = 0;
   if (version === 2) {
     supercompression = u32(44);
-    if (supercompression > 3) throw new Error(`Unsupported supercompression scheme ${supercompression}.`);
+    if (![0, 1, 2, 3, 5, 6].includes(supercompression)) throw new Error(`Unsupported supercompression scheme ${supercompression}.`);
     range(80, levels * 24);
     range(u32(48), u32(52)); range(u32(56), u32(60)); range(u64(64), u64(72));
+    if (supercompression === 5 || supercompression === 6) {
+      const model = supercompression === 5 ? 169 : 170;
+      if (u32(12) !== 0 || u32(52) < 28 || bytes[u32(48) + 12] !== model)
+        throw new Error('KTX2 codec and data format descriptor do not match.');
+      if (!height || depth) throw new Error('These Basis Universal codecs require 2D images.');
+    }
     let inflated = 0;
     for (let i = 0; i < levels; i++) {
       const p = 80 + i * 24;

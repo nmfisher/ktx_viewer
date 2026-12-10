@@ -7,7 +7,7 @@ A static KTX1/KTX2 texture inspector using WebGL2 and a libktx WASM decoder in a
 The built WASM module is included under `web/vendor/`.
 
 ```sh
-npm start                    # http://127.0.0.1:8080
+pnpm start                    # http://127.0.0.1:8080
 bash build.sh                # static site → cloudflare/dist/web
 ```
 
@@ -49,6 +49,7 @@ Each selected subresource is displayed as a 2D texture, including slices from te
 - KTX1 and KTX2 identification by file signature.
 - None, BasisLZ, Zstandard and ZLIB supercompression through libktx.
 - ETC1S and UASTC LDR transcoding to RGBA.
+- XUBC7 and XUASTC LDR KTX2 previews via a separately loaded Basis Universal v2.50 WASM module.
 - BC1–BC7, including signed BC4/BC5 and BC6H HDR, and ETC1/ETC2/EAC software decoding.
 - KTX2 ASTC software decoding through libktx.
 - Scalar 8/16/32-bit integer/normalized data, half/float data, and common packed formats: RGB565, RGBA4444/5551, RGB10A2, R11G11B10 float, RGB9E5.
@@ -64,13 +65,20 @@ Files are limited to 256 MiB; preflight uses a conservative 512 MiB decoded budg
 ```sh
 # Fetch the focused upstream fixture corpus (requires Git LFS):
 bash tool/fetch_ktx.sh --fixtures
-npm test
+pnpm test
 
 # Browser tests use an installed Chrome by default on macOS:
-npm install
-npm run test:browser
+pnpm install
+pnpm run test:browser
 ```
 
 Override `KTX_FIXTURES` to point to another `tests/testimages` directory. Browser tests also accept `CHROME_PATH` and `FILAMENT_SOURCE_DIR`; the latter provides the existing `lightroom_ibl.ktx` HDR regression fixture.
 
 Tests cover 161 upstream subresources, synthetic raw/ZLIB cubemap arrays, exact known pixel values, malformed offsets and dimensions, HDR conversion, and software BC decoding. Chrome tests verify rendered pixel orientation, channels, subresource controls, real files, errors and clearing. Firefox and Safari have not yet been validated.
+
+
+## XUBC7 and XUASTC LDR
+
+`web/texture-compression.html` compares five KTX2 encodings of an original procedural contour map. All contain six mips. The reference BC7 blocks were encoded independently with basisu DDS output (`-dds_format BC7 -dds_bc7f_level 0`) and wrapped with `ktx create --raw`. The XUBC7 encode used `-quality 100 -effort 1 -xubc7_bc7f -xubc7_rdo_level 0`. The XUASTC examples use 4×4, 6×6 and 8×8 blocks, quality 75, effort 1 and deblocking disabled. The inspector displays decoded texels before optional application-side filtering.
+
+The dedicated worker loads one local WASM module for an upload. The XUBC7 path reconstructs BC7 blocks and decodes them with bcdec. XUASTC transcodes directly to RGBA. Rebuild this module with `bash tool/build_basis.sh` (same Emscripten setup as above). The script pins Basis Universal v2_50 to commit `9bebe16726b3a61c8c213eeee3b7cffb462ef34e`. Basis and Zstandard license notices ship under `web/vendor/basis-licenses/`.

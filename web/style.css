@@ -28,11 +28,15 @@ button {font-family: inherit;}
 .clear-button:hover {background-color: #c82333;}
 button:disabled {background-color: #6c757d; cursor: not-allowed;}
 .cubemap-button.active {background-color: #28a745;}
-#status {font-size: 14px; color: #666; margin: 10px 0 15px; max-width: 600px; overflow-wrap: anywhere; text-align: center;}
+#status, #comparison-status {font-size: 14px; color: #666; margin: 10px 0 15px; max-width: 600px; overflow-wrap: anywhere; text-align: center;}
 #status.error {color: #b42318;}
-.viewer-container {
+.viewer-container, .texture-viewport {
   border: 2px solid #ccc;
   background-color: #f5f5f5;
+  box-sizing: border-box;
+  padding: 20px;
+}
+.viewer-container {
   min-width: 33vw;
   min-height: 33vh;
   max-width: 100%;
@@ -40,8 +44,6 @@ button:disabled {background-color: #6c757d; cursor: not-allowed;}
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
   cursor: pointer;
   transition: background-color 0.2s, border-color 0.2s;
   position: relative;
@@ -63,14 +65,16 @@ label {display: flex; align-items: center; gap: 8px; font-size: 14px; color: #66
 select {font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: white; color: #333;}
 input[type="range"], input[type="checkbox"] {accent-color: #007bff;}
 output {min-width: 4em;}
-#metadata {margin-top: 20px; max-width: 600px; width: 100%; font-size: 14px; color: #666;}
+#metadata, .comparison {max-width: 600px; width: 100%; font-size: 14px; color: #666;}
+#metadata {margin-top: 20px;}
 dl {display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px;}
 dt {font-weight: bold;} dd {margin: 0; overflow-wrap: anywhere;}
 .format-info {margin-top: 30px; max-width: 600px; text-align: left;}
 .format-info h2 {font-size: 18px; margin: 18px 0 10px; color: #333;}
-.format-info p {font-size: 14px; line-height: 1.5; color: #666; margin: 0 0 15px;}
-.format-info li {line-height: 1.5; margin-bottom: 8px;}
-.format-info .support {background-color: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #007bff; margin-bottom: 20px;}
+.format-info p, .format-info li {font-size: 14px; line-height: 1.5; color: #666;}
+.format-info p {margin: 0 0 15px;}
+.format-info li {margin-bottom: 8px;}
+.format-info .support {background-color: #f8f9fa; padding: 15px; border-radius: 0 5px 5px 0; border-left: 4px solid #007bff; margin-bottom: 20px;}
 footer {margin-top: 20px; font-size: 14px;}
 a {color: #007bff;}
 @media (max-width: 500px) {
@@ -79,3 +83,8 @@ a {color: #007bff;}
   dl {grid-template-columns: 1fr;}
   dd {margin-bottom: 8px;}
 }
+
+.viewer-nav {font-size: 14px;}
+.texture-viewport {height: max(280px, 33vh); overflow: auto; display: grid;}
+.texture-viewport canvas {align-self: safe center; justify-self: safe center; max-width: none; max-height: none;}
+.comparison dd {font-variant-numeric: tabular-nums;}

@@ -10,7 +10,8 @@
 <body>
   <main>
     <h1 class="title">Free KTX Viewer</h1>
-    <p class="description">View KTX and KTX2 texture files online in your browser. Files stay on your device.</p>
+    <p class="description">View KTX and KTX2 texture files online in your browser.</p>
+    <p class="description">Everything runs locally. Files don't get uploaded anywhere, everything stays on your device.</p>
     <div class="actions">
       <button id="choose" class="open-button">Open texture</button>
       <button id="clear" class="clear-button" disabled>Clear</button>
@@ -60,14 +61,13 @@
     </section>
     <section class="format-info" aria-label="About KTX and viewer updates">
       <p class="support">Expanded KTX2 support is now available, including Basis Universal, Zstandard, ZLIB, uncompressed textures, BC1–BC7, ETC/EAC, and KTX2 ASTC software decoding. Other GPU-compressed formats depend on browser support. Some packed formats and color spaces are not yet supported. The viewer requires WebGL2 and WebAssembly.</p>
-
       <h2>Updates</h2>
       <ul>
+        <li>10 December 2026 - Added XUBC7 and XUASTC LDR previews and interactive compression examples.</li>
         <li>10 September 2026 - Expanded KTX2 support with software decoding for more texture formats. Added mip level, cubemap face, array layer, and depth slice selection, plus channel inspection, HDR exposure, and tone mapping.</li>
         <li>24 July 2025 - KTX2 now partially supported.</li>
         <li>13 June 2025 - KTX1 support available.</li>
       </ul>
-
       <h2>What is KTX?</h2>
       <p>
         KTX (Khronos Texture) is a lightweight file format for OpenGL and Vulkan textures developed by the Khronos
@@ -76,11 +76,17 @@
       </p>
       <p>
         KTX files can contain 2D textures, cubemaps, texture arrays, and mipmaps. They support various compression
-        formats including ETC, ASTC, S3TC, and PVRTC, making them ideal for cross-platform applications and games
-        where texture loading speed and memory efficiency are crucial.
+        formats (ETC, ASTC, S3TC, PVRTC and others). This makes the KTX format suitable for cross-platform applications and games
+        where texture loading speed and memory efficiency are important.
       </p>
+      <h2 id="texture-compression">What are XUBC7 and XUASTC LDR?</h2>
+      <p>XUBC7 and XUASTC LDR are both texture compression formats, allowing textures to be shipped inside a KTX2 file with smaller size on disk.</p>
+      <p><strong>BC7</strong> is a GPU compression format for color textures with optional transparency. It stores each 4 × 4 block of pixels in 16 bytes. The same block takes 64 bytes in uncompressed 8-bit RGBA, so BC7 uses one quarter of the texture memory. Encoding can lose fine detail, but a compatible GPU can read the compressed blocks directly while rendering.</p>
+      <p><strong>XUBC7</strong> compresses BC7 blocks for storage and download. In lossless mode, it restores the exact BC7 blocks before the GPU uses them. In our example, the file is 34% smaller and all six mip levels render identically using the same GPU texture memory.</p>
+      <p><strong>XUASTC LDR</strong> encodes low dynamic range textures that can be converted to ASTC and other GPU formats. An ASTC block uses 16 bytes whether it covers 4 × 4 or 8 × 8 pixels. Larger blocks save GPU memory, but fine lines can lose definition.</p>
+      <p><a href="./texture-compression.html">Compare XUBC7, BC7, and XUASTC LDR</a> on the same texture. Zoom in to inspect the lines and switch encodings to compare file sizes.</p>
     </section>
-    <footer>Made by <a href="https://nick-fisher.com">Nick Fisher</a> · <a href="https://holotype.com.sg">Holotype</a></footer>
+    <footer>Made by <a href="https://nick-fisher.com">Nick Fisher</a> · <a href="https://holotype.com.sg">Holotype</a> ·  <a href="https://face-rigging.com">ARKit Blendshape Facial Mesh Rigging</a></footer>
   </main>
 </body>
 </html>

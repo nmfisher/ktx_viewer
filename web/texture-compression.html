@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare XUBC7 and BC7 block for block, and inspect XUASTC LDR textures at three block sizes in your browser.">
+  <title>XUBC7 and XUASTC LDR explained · KTX Viewer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./compression.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1 class="title">XUBC7 and XUASTC LDR</h1>
+    <p class="description">One contour map, five KTX2 files. Switch encodings to see how much space each takes and what happens to the fine lines.</p>
+    <nav class="viewer-nav"><a href="./">← KTX Viewer</a></nav>
+    <section class="comparison" aria-label="Texture comparison">
+      <p id="comparison-status" role="status" aria-live="polite">Loading example…</p>
+      <div class="texture-viewport" tabindex="0" aria-label="Texture preview. Scroll to inspect magnified detail.">
+        <canvas id="sample" width="384" height="256" aria-label="Contour map at selected encoding and mip level" hidden></canvas>
+      </div>
+      <div class="controls">
+        <label>Encoding <select id="encoding">
+          <option value="xubc7">XUBC7 · lossless</option><option value="bc7">BC7 · reference</option>
+          <option value="xuastc-4">XUASTC · 4 × 4</option><option value="xuastc-6">XUASTC · 6 × 6</option><option value="xuastc-8">XUASTC · 8 × 8</option>
+        </select></label>
+        <label>Mip <select id="level"></select></label>
+        <label>Zoom <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+      </div>
+      <dl id="metrics" hidden>
+        <dt>KTX2 file · all mips</dt><dd id="file-size"></dd>
+        <dt id="block-label">GPU blocks · selected mip</dt><dd id="block-size"></dd>
+        <dt id="match-label">BC7 block comparison</dt><dd id="match"></dd>
+      </dl>
+      <a id="download" href="./examples/xubc7.ktx2" download>Download selected KTX2</a>
+    </section>
+    <article class="format-info">
+      <h2>What does XUBC7 store?</h2>
+      <p>BC7 stores a 4 × 4 group of texels in 16 bytes. XUBC7 compresses those blocks for storage and delivery. A loader can reconstruct ordinary BC7 blocks and upload them to a GPU that supports BC7. Basis Universal 2.50 introduced XUBC7 in 2026.</p>
+      <p>The lossless setting preserves the BC7 encoding, including any detail lost when the original image was first encoded as BC7. Select XUBC7 above to check each mip against the reference. The browser compares the reconstructed bytes directly. XUBC7 also offers lossy settings for smaller files.</p>
+      <h2>What changes with XUASTC LDR?</h2>
+      <p>XUASTC LDR stores low dynamic range textures in a form that can be transcoded to ASTC and other GPU formats. An ASTC block takes 16 bytes. Increasing its footprint from 4 × 4 to 8 × 8 lets those bytes cover four times as many texels. Curves and narrow lines can lose detail as more pixels share a block.</p>
+      <p class="support">Choose 4× zoom, then switch among the three XUASTC encodings. The same source, mip chain, and encoder quality setting are used in all three. The file size includes every mip and the KTX2 headers. The GPU block size describes only the selected mip in the indicated target format. The viewer decodes pixels locally for display.</p>
+      <p>Read the <a href="https://github.com/BinomialLLC/basis_universal/wiki/KTX2-File-Format-Support-Technical-Details">Basis Universal KTX2 format notes</a> and <a href="https://github.com/BinomialLLC/basis_universal/releases/tag/v2_50">v2.50 release</a>.</p>
+    </article>
+    <footer>Made by <a href="https://nick-fisher.com">Nick Fisher</a> · <a href="https://holotype.com.sg">Holotype</a> ·  <a href="https://face-rigging.com">ARKit Blendshape Facial Mesh Rigging</a></footer>
+  </main>
+</body>
+</html>

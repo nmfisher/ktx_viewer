@@ -1,29 +1,7 @@
+import {Decoder} from './decoder-client.mjs';
 import {Renderer} from './renderer.mjs';
 import {MAX_FILE_BYTES} from './ktx-header.mjs';
 const $ = id => document.getElementById(id);
-class Decoder {
-  constructor() {
-    this.worker = new Worker(new URL('./decoder-worker.mjs', import.meta.url), {type:'module'});
-    this.pending = new Map(); this.next = 0;
-    this.worker.onmessage = ({data}) => {
-      const request = this.pending.get(data.id); if (!request) return;
-      this.pending.delete(data.id);
-      if (data.error) request.reject(new Error(data.error)); else request.resolve(data.result);
-    };
-    this.worker.onerror = event => this.close(new Error(event.message || 'Decoder worker failed.'));
-  }
-  request(action, values = {}, transfer = []) {
-    return new Promise((resolve,reject) => {
-      const id = ++this.next; this.pending.set(id,{resolve,reject});
-      this.worker.postMessage({id,action,...values},transfer);
-    });
-  }
-  close(error = new DOMException('Cancelled','AbortError')) {
-    this.worker.terminate();
-    for (const {reject} of this.pending.values()) reject(error);
-    this.pending.clear();
-  }
-}
 let renderer, decoder, info, filename, generation = 0, selectionGeneration = 0, currentFace = 0;
 function status(message, error = false) {
   $('status').textContent = message; $('status').classList.toggle('error',error);
@@ -78,8 +56,8 @@ async function open(file) {
       Container: `KTX ${info.version}`,
       Dimensions: `${info.width} × ${info.height}${info.dimensions === 3 ? ` × ${info.depth}` : ''}`,
       Subresources: `${info.levels} mip(s), ${info.layers} layer(s), ${info.faces} face(s)`,
-      Format: info.version === 2 ? `VkFormat ${info.vkFormat}${info.needsTranscoding ? ' · Basis Universal' : ''}` : `GL 0x${info.glInternalFormat.toString(16)}`,
-      Supercompression: ['None','BasisLZ','Zstandard','ZLIB'][info.supercompression],
+      Format: info.codec ? `${info.codec} · ${info.blockWidth} × ${info.blockHeight} blocks` : info.version === 2 ? `VkFormat ${info.vkFormat}${info.needsTranscoding ? ' · Basis Universal' : ''}` : `GL 0x${info.glInternalFormat.toString(16)}`,
+      Supercompression: info.codec ?? ['None','BasisLZ','Zstandard','ZLIB'][info.supercompression],
       Color: `Transfer ${info.transfer}, primaries ${info.primaries}${info.premultiplied ? ', premultiplied alpha' : ''}`,
       Orientation: info.orientation.replaceAll('\0',''), Swizzle: info.swizzle || 'rgba',
     };
